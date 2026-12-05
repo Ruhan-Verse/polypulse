@@ -22,6 +22,8 @@ pip install -r backend/requirements.txt
 uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
+For a CPU-only installation, install PyTorch first with `pip install torch --index-url https://download.pytorch.org/whl/cpu`, then install `backend/requirements.txt`. This avoids downloading CUDA libraries on machines without an NVIDIA GPU.
+
 In another terminal:
 
 ```bash
