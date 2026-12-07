@@ -1,5 +1,7 @@
 # PolypVision
 
+For a plain-language explanation of the U-Net, training notebook, saved checkpoint, and example overlay, see [How the model works](docs/MODEL_EXPLAINED.md).
+
 Real-time, AI-assisted polyp segmentation using the trained U-Net checkpoint in `models/polyp_unet_final.pt`. A React and TypeScript interface captures camera or uploaded video frames and also analyzes still photos. The FastAPI service uses OpenCV to decode images, runs PyTorch inference, and returns outlined segmentation overlays with suspected regions, confidence, inference latency, and observed FPS for video.
 
 ## Project layout
