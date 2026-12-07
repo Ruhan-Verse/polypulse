@@ -53,7 +53,7 @@ class Segmenter:
         self.model.eval()
 
     @torch.inference_mode()
-    def process(self, encoded: bytes, opacity: float = 0.38):
+    def process(self, encoded: bytes, opacity: float = 0.38, reference: bytes | None = None):
         frame = cv2.imdecode(np.frombuffer(encoded, np.uint8), cv2.IMREAD_COLOR)
         if frame is None:
             raise ValueError('Invalid image frame')
@@ -91,6 +91,21 @@ class Segmenter:
         ok, jpeg = cv2.imencode('.jpg', output, [cv2.IMWRITE_JPEG_QUALITY, 82])
         if not ok:
             raise RuntimeError('Could not encode output frame')
-        return jpeg.tobytes(), {'regions': regions, 'latency_ms': latency_ms,
+        metrics = {'regions': regions, 'latency_ms': latency_ms,
                                 'confidence': max((r['confidence'] for r in regions), default=0),
                                 'threshold': self.threshold, 'width': width, 'height': height}
+        if reference is not None:
+            truth = cv2.imdecode(np.frombuffer(reference, np.uint8), cv2.IMREAD_GRAYSCALE)
+            if truth is None:
+                raise ValueError('Invalid reference mask')
+            if truth.shape != mask.shape:
+                raise ValueError('Reference mask dimensions must match the photo')
+            ground_truth = truth > 127
+            prediction = filtered > 0
+            intersection = int(np.count_nonzero(prediction & ground_truth))
+            predicted_area = int(np.count_nonzero(prediction))
+            truth_area = int(np.count_nonzero(ground_truth))
+            union = predicted_area + truth_area - intersection
+            metrics['dice'] = round(2 * intersection / (predicted_area + truth_area), 4) if predicted_area + truth_area else 1.0
+            metrics['iou'] = round(intersection / union, 4) if union else 1.0
+        return jpeg.tobytes(), metrics

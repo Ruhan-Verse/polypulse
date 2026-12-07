@@ -1,6 +1,6 @@
 # PolypVision
 
-Real-time, AI-assisted polyp segmentation using the trained U-Net checkpoint in `models/polyp_unet_final.pt`. A React and TypeScript interface captures camera or uploaded video frames. The FastAPI service uses OpenCV to decode frames, runs PyTorch inference, and returns outlined segmentation overlays with suspected regions, confidence, inference latency, and observed FPS.
+Real-time, AI-assisted polyp segmentation using the trained U-Net checkpoint in `models/polyp_unet_final.pt`. A React and TypeScript interface captures camera or uploaded video frames and also analyzes still photos. The FastAPI service uses OpenCV to decode images, runs PyTorch inference, and returns outlined segmentation overlays with suspected regions, confidence, inference latency, and observed FPS for video.
 
 ## Project layout
 
@@ -32,6 +32,8 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Grant camera access or choose a local video. Camera access requires localhost or HTTPS. The video is processed locally by the running service; no frames are stored. The model loads on service startup, which can take several seconds. CUDA is used automatically when available; CPU throughput depends on hardware.
+Open `http://localhost:5173`. Grant camera access, choose a local video, or upload a photo. Camera access requires localhost or HTTPS. Images are processed locally by the running service; no frames or photos are stored. The model loads on service startup, which can take several seconds. CUDA is used automatically when available; CPU throughput depends on hardware.
 
-The saved checkpoint supplies the input size, channel count, and selected probability threshold. Confidence is the mean predicted probability within each detected region, **not** a calibrated clinical likelihood. Small components below a frame-relative area threshold are excluded from the displayed findings. The dashboard is intended for research and demonstration, not independent clinical diagnosis.
+For still-photo evaluation, choose **Upload photo**. Use the Overlay switch to compare the original photo with the segmented result. If you have a ground-truth mask, choose **Upload mask** after uploading the photo. The mask must have exactly the same width and height as the photo, with white polyp pixels and black background. The app reports Dice and IoU for that image. A photo alone does not provide a measurable accuracy score. Images must be at most 10 MB and no larger than 1920 × 1080 pixels.
+
+The saved checkpoint supplies the input size, channel count, and selected probability threshold. Confidence is the mean predicted probability within each detected region, **not** a calibrated clinical likelihood. Small components below a frame-relative area threshold are excluded from the displayed findings and Dice/IoU calculation. The dashboard is intended for research and demonstration, not independent clinical diagnosis.
