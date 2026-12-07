@@ -34,6 +34,8 @@ npm run dev
 
 Open `http://localhost:5173`. Grant camera access, choose a local video, or upload a photo. Camera access requires localhost or HTTPS. Images are processed locally by the running service; no frames or photos are stored. The model loads on service startup, which can take several seconds. CUDA is used automatically when available; CPU throughput depends on hardware.
 
-For still-photo evaluation, choose **Upload photo**. Use the Overlay switch to compare the original photo with the segmented result. If you have a ground-truth mask, choose **Upload mask** after uploading the photo. The mask must have exactly the same width and height as the photo, with white polyp pixels and black background. The app reports Dice and IoU for that image. A photo alone does not provide a measurable accuracy score. Images must be at most 10 MB and no larger than 1920 × 1080 pixels.
+For a still photo, choose **Upload photo**. The model runs automatically and shows the suspected polyp region as a green overlay with region outlines. Use the Overlay switch to compare the original and annotated photo. No mask is needed. Photos must be at most 10 MB and no larger than 4096 × 4096 pixels.
 
-The saved checkpoint supplies the input size, channel count, and selected probability threshold. Confidence is the mean predicted probability within each detected region, **not** a calibrated clinical likelihood. Small components below a frame-relative area threshold are excluded from the displayed findings and Dice/IoU calculation. The dashboard is intended for research and demonstration, not independent clinical diagnosis.
+The region confidence is a model score, not a measured accuracy against clinical ground truth.
+
+The saved checkpoint supplies the input size, channel count, and selected probability threshold. Confidence is the mean predicted probability within each detected region, **not** a calibrated clinical likelihood. Small components below a frame-relative area threshold are excluded from the displayed findings. The dashboard is intended for research and demonstration, not independent clinical diagnosis.

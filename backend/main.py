@@ -29,17 +29,14 @@ def health():
 
 
 @app.post('/api/image')
-async def analyze_image(image: UploadFile = File(...), reference: UploadFile | None = File(None)):
+async def analyze_image(image: UploadFile = File(...)):
     if not image.content_type or not image.content_type.startswith('image/'):
         raise HTTPException(400, 'Upload a photo image')
-    if reference and (not reference.content_type or not reference.content_type.startswith('image/')):
-        raise HTTPException(400, 'Upload an image reference mask')
     photo_bytes = await image.read(10_000_001)
-    reference_bytes = await reference.read(10_000_001) if reference else None
-    if len(photo_bytes) > 10_000_000 or (reference_bytes and len(reference_bytes) > 10_000_000):
-        raise HTTPException(413, 'Image files must be at most 10 MB')
+    if len(photo_bytes) > 10_000_000:
+        raise HTTPException(413, 'Image must be at most 10 MB')
     try:
-        output, metrics = segmenter.process(photo_bytes, reference=reference_bytes)
+        output, metrics = segmenter.process(photo_bytes)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     return {**metrics, 'image': base64.b64encode(output).decode('ascii')}
